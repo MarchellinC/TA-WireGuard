@@ -40,7 +40,7 @@ def main():
 
         size = int(size_match.group(1))
         repeat_no = int(repeat_match.group(1))
-        rate = repeat_dir.parent.parent.name.replace("mbps", "M")
+        rate = repeat_dir.parent.parent.name.replace("mbps", "")
 
         metadata = read_metadata(repeat_dir / "metadata.txt")
         iperf = parse_iperf(repeat_dir / "iperf3.log")
@@ -89,8 +89,8 @@ def main():
 
         rows.append({
             "experiment_id": experiment_id,
-            "packet_size_bytes": size,
-            "target_rate": rate,
+            "packet_size_bytes (bytes)": size,
+            "target_rate (Mbps)": rate,
             "condition": condition,
             "repeat": repeat_no,
             "source": source,
@@ -98,6 +98,8 @@ def main():
             "receiver_status": receiver_status,
             "throughput_mbps": fmt(iperf["throughput_mbps"]),
             "jitter_ms": fmt(iperf["jitter_ms"]),
+            "lost_datagrams": iperf["lost_datagrams"],
+            "total_datagrams": iperf["total_datagrams"],
             "packet_loss_percent": fmt(
                 iperf["packet_loss_percent"]
             ),
@@ -110,8 +112,8 @@ def main():
         })
 
     rows.sort(key=lambda row: (
-        int(row["packet_size_bytes"]),
-        int(row["target_rate"].replace("M", "")),
+        int(row["packet_size_bytes (bytes)"]),
+        int(row["target_rate (Mbps)"]),
         {"BASELINE": 0, "WIREGUARD": 1}[row["condition"]],
         row["repeat"],
         {"original": 0, "retest": 1}[row["source"]],

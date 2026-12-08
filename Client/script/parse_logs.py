@@ -18,13 +18,14 @@ def read_metadata(path):
 
     return result
 
-
 def parse_iperf(path):
     text = read_text(path)
 
     result = {
         "throughput_mbps": None,
         "jitter_ms": None,
+        "lost_datagrams": None,
+        "total_datagrams": None,
         "packet_loss_percent": None,
         "receiver_status": (
             0 if re.search(r"\breceiver\b", text, re.I) else 1
@@ -61,17 +62,18 @@ def parse_iperf(path):
         result["throughput_mbps"] = value * factors[unit]
 
     udp = re.search(
-        r"([\d.]+)\s*ms\s+\d+\s*/\s*\d+\s*\(([\d.]+)%\)",
+        r"([\d.]+)\s+ms\s+(\d+)\s*/\s*(\d+)\s*\(([\d.]+)%\)",
         line,
         re.I,
     )
 
     if udp:
         result["jitter_ms"] = float(udp.group(1))
-        result["packet_loss_percent"] = float(udp.group(2))
+        result["lost_datagrams"] = int(udp.group(2))
+        result["total_datagrams"] = int(udp.group(3))
+        result["packet_loss_percent"] = float(udp.group(4))
 
     return result
-
 
 def parse_ping(path):
     text = read_text(path)
